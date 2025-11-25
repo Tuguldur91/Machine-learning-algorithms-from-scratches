@@ -1,0 +1,45 @@
+import numpy as np
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score
+
+# Sample dataset (emails with spam/ham labels)
+texts = [
+    "Free money now!",  # Spam
+    "Claim your free prize",  # Spam
+    "Meeting at 3 PM today",  # Ham
+    "Hello, how are you?",  # Ham
+    "Win a million dollars",  # Spam
+    "Lunch tomorrow?",  # Ham
+]
+
+labels = ['spam', 'spam', 'ham', 'ham', 'spam', 'ham']
+
+# Convert labels to numeric values (spam = 1, ham = 0)
+label_dict = {'spam': 1, 'ham': 0}
+y = np.array([label_dict[label] for label in labels])
+
+# Step 1: Tokenization and Vectorization
+vectorizer = CountVectorizer()  # Bag-of-Words model
+X = vectorizer.fit_transform(texts).toarray()  # Convert text to numerical data
+
+# Step 2: Split the data into training and test sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=42)
+
+# Now, X_train and X_test contain the numerical features, and y_train and y_test contain the labels.
+
+# Example: Printing the transformed features for the first text
+print("Transformed feature vector for first email:", X_train[0])
+# Initialize the Naive Bayes classifier
+nb_classifier = MultinomialNB()
+
+# Fit the model on the training data
+nb_classifier.fit(X_train, y_train)
+
+# Make predictions on the test data
+y_pred = nb_classifier.predict(X_test)
+
+# Evaluate the performance
+accuracy = accuracy_score(y_test, y_pred)
+print(f"Accuracy: {accuracy:.4f}")
